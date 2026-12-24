@@ -25,6 +25,24 @@ jobs:
           mkdir project
           unzip -q Radha_Video_Editor_Android_Project.zip -d project
 
+      - name: Fix Java Kotlin Version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("project/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace("    defaultConfig {", """
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+              defaultConfig {""", 1)
+          p.write_text(s)
+          PY
+
       - name: Build APK
         run: |
           cd project
@@ -35,4 +53,3 @@ jobs:
         with:
           name: Radha-Video-Editor-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
-          
